@@ -1,114 +1,100 @@
-<!-- START doctoc generated TOC please keep comment here to allow auto update -->
-<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
-## Table of Contents *generated with [DocToc](https://github.com/thlorenz/doctoc)*
-- [Development](#development)
-- [Modifying Parameters](#modifying-parameters)
-- [GitLab CI](#gitlab-ci)
-- [Troubleshooting](#troubleshooting)
-- [Members](#members)
+# NASA Space Apps 2022 — Give the Sun a Voice
 
-<!-- END doctoc generated TOC please keep comment here to allow auto update -->
+Python notebooks from the 2022 NASA Space Apps Challenge project **Give the Sun a Voice**. The team built a space-weather display around Parker Solar Probe and GOES data so younger audiences could connect solar activity with effects on Earth.
 
-## Development
-Pre-requisite:
-1. Valid account in GitLab.
-2. Personal Access Token (PAT) create under this user's account.
-3. Administrator or similar level in local environment.
-4. This sample is using Visual Studio Code for IDE.
+This repository keeps Nathan Hicks’s notebook work from that project: GOES alert status and X-ray flare time series, a Parker Solar Probe sonification player, and a WISPR FITS → PNG → GIF pipeline.
 
-Run project locally:
-1. Clone from this repository: https://gitlab.com/godotuniverse/give-the-sun-a-voice.git.
-2. Open this file using IDE: `nasa_spaceApp/goes.py.`
-3. **Using VSCode**: select `Run and Debug` icon in the left navigation and click Debug.
-4. **Using Terminal**: open the terminal and go to `nasa_spaceApp` directory. Then type python3 `goes.py`.
-5. Files will be generated inside of `data` directory.
+Original team repository: [gitlab.com/godotuniverse/give-the-sun-a-voice](https://gitlab.com/godotuniverse/give-the-sun-a-voice)
 
-## Modifying Parameters
-`goes.py` has 2 main methods that are ready to be executed with the default values.
+## What is in this repo
 
+| Notebook | Role |
+| --- | --- |
+| [`notebooks/alert_status_and_time_series.ipynb`](notebooks/alert_status_and_time_series.ipynb) | Loads GOES proton and X-ray flare JSON, plots flare flux ratio over time, and sketches a solar-storm status gauge. |
+| [`notebooks/parker_sonification.ipynb`](notebooks/parker_sonification.ipynb) | Plays the stored sonification WAV with PyAudio. |
+| [`notebooks/wispr_stream.ipynb`](notebooks/wispr_stream.ipynb) | Scrapes WISPR L3 FITS listings, renders frames as PNG, and writes an animated GIF. |
 
-### --> By Date <--
-Method: get_goes_by_date()
+Saved cell output in these notebooks is from the original 2022 runs. Some cells still show errors from that session (for example a missing flare index, Plotly MIME rendering, PyAudio playback interrupt, and WISPR `vmin`/`vmax` failures). The analysis code is unchanged aside from the path updates below.
 
-Function: retrieve a specific data from GOES 16, 17 or 18 satellites in a specific date.
+## Artifacts
 
-Modification:
-- Open `goes.py` file.
-- Fine 3 statements below and modify the input parameters.
-- Remove the comment from this line: `get_geos_by_date()`.
-- Execute the program.
+WISPR time-lapse produced by the imaging pipeline:
+
+![Parker Solar Probe WISPR animation](artifacts/parker_animated.gif)
+
+Sonification clip used by the audio player: [artifacts/audio.wav](artifacts/audio.wav)
+
+Pipeline sketches:
+
+- [artifacts/sketch_data_processing_pipeline.pdf](artifacts/sketch_data_processing_pipeline.pdf)
+- [artifacts/sketch_parker_solar_app.pdf](artifacts/sketch_parker_solar_app.pdf)
+
+## Repository layout
 
 ```
-satList  = [16, 17, 18]
-typeList = ['xrs-x1s']
-dateList = ['2022-10-02', '2022-10-01']
+.
+├── README.md
+├── .gitignore
+├── notebooks/
+│   ├── alert_status_and_time_series.ipynb
+│   ├── parker_sonification.ipynb
+│   └── wispr_stream.ipynb
+├── data/
+│   ├── proton.json
+│   ├── xrays-flares.json
+│   ├── data.json
+│   └── dn_ephe-l2-orb1m_g17_d20220901_v0-0-3.nc
+└── artifacts/
+    ├── parker_animated.gif
+    ├── audio.wav
+    ├── sketch_data_processing_pipeline.pdf
+    └── sketch_parker_solar_app.pdf
 ```
 
-Results:
-- Source: `https://data.ngdc.noaa.gov/platforms/solar-space-observing-satellites/goes/goes17/l2/data/xrsf-l2-flx1s_science/2022/10/sci_xrsf-l2-flx1s_g17_d20221002_v2-1-0.nc`
-- Output: `nasa_spaceApp/data/goes-17-xrs-x1s-20220927.json`
-- JSON: ```{"date":{"0":1663632000253,"1":1663632001253,"2":1663632002253,"3":1663632003253,"4":1663632004253,"5":1663632005253,"6":1663632006253,"7":1663632007253,"8":1663632008253,"9":1663632009253,"10":1663632010253,"11":1663632011253,"12":1663632012253,"13":1663632013253,...```
+- `data/proton.json` and `data/xrays-flares.json` are the GOES JSON files read by the alert notebook.
+- `data/data.json` is a 1024×960 numeric grid (about 17.7 MB) stored with the original upload. The notebooks in this repo do not load it.
+- `data/dn_ephe-l2-orb1m_g17_d20220901_v0-0-3.nc` is a GOES-17 NetCDF file from the original upload. The notebooks in this repo do not load it.
 
+## Path updates
 
-### --> Last 7 Days <--
-Method: get_goes_last_7d_complete()
+The notebooks originally assumed a working directory at the repository root. After the move into `notebooks/`, these relative paths were updated so the same files still resolve:
 
-Function: retrive dataset from several instruments from GOES satellites for the past 7 days.
+| Notebook | Previous path | Current path |
+| --- | --- | --- |
+| `alert_status_and_time_series.ipynb` | `./data/` | `../data/` |
+| `parker_sonification.ipynb` | `./artifacts/Sonification/audio.wav` | `../artifacts/audio.wav` |
+| `wispr_stream.ipynb` | `./artifacts/WISPR/` | `../artifacts/` |
 
-Modification:
-- Not needed
+Run the notebooks with `notebooks/` as the working directory (Jupyter’s default when a notebook is opened).
 
-Results:
-- Source: `https://services.swpc.noaa.gov/json/goes/primary/xray-flares-7-day.json`
-- Output: `nasa_spaceApp/data/7-day/xrays-flares.json`
-- JSON: ```[
-  {
-    "time_tag": "2022-09-26T08:48:00Z",
-    "begin_time": "2022-09-26T08:48:00Z",
-    "begin_class": "C1.0",
-    "max_time": "2022-09-26T09:11:00Z",
-    "max_class": "C4.7",
-    "max_xrlong": 4.7267981244658586e-06,
-    "max_ratio": 5.888602034978241,
-    "max_ratio_time": "2022-09-26T09:04:58Z",
-    "current_int_xrlong": 0.009434806182980537,
-    "end_time": "2022-09-26T09:36:00Z",
-    "end_class": "C2.8",
-    "satellite": 16
-  },...```
+## How to run
 
+Python 3.9 was used for the original notebooks. Install the packages imported in the notebooks:
 
-## GitLab CI
-This project's static Pages are built by [GitLab CI][ci], following the steps
-defined in [`.gitlab-ci.yml`](.gitlab-ci.yml):
-
-```
-image: alpine:latest
-
-pages:
-  stage: deploy
-  script:
-  - echo 'Nothing to do...'
-  artifacts:
-    paths:
-    - public
-  only:
-  - master
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install pandas matplotlib plotly pyaudio astropy beautifulsoup4 requests imageio numpy jupyter
 ```
 
-The above example expects to put all your HTML files in the `public/` directory.
+`wave`, `json`, `os`, and `pathlib` are in the Python standard library. PyAudio also needs PortAudio on the host system.
 
-## Troubleshooting
-1. CSS is missing! That means that you have wrongly set up the CSS URL in your
-   HTML files. Have a look at the [index.html] for an example.
+Then start Jupyter and open a notebook from `notebooks/`:
 
-[ci]: https://about.gitlab.com/gitlab-ci/
-[index.html]: https://gitlab.com/pages/plain-html/blob/master/public/index.html
-[userpages]: https://docs.gitlab.com/ce/user/project/pages/introduction.html#user-or-group-pages
-[projpages]: https://docs.gitlab.com/ce/user/project/pages/introduction.html#project-pages
+```bash
+jupyter notebook notebooks/
+```
 
+Notes:
 
-## Members
+- The alert notebook reads local files under `../data/`.
+- The sonification notebook plays `../artifacts/audio.wav` through the default audio device.
+- The WISPR notebook downloads FITS files from [wispr.nrl.navy.mil](https://wispr.nrl.navy.mil/data/rel/fits/L3/), writes temporary PNGs into `../artifacts/`, then writes `../artifacts/parker_animated.gif`.
+
+## Credits
+
+Give the Sun a Voice was a 2022 NASA Space Apps team project. Members listed on the original repository:
+
 - Aaren Lai
 - Budi Prasetya
 - Nathan Hicks
@@ -116,3 +102,6 @@ The above example expects to put all your HTML files in the `public/` directory.
 - Sunshine Eversull
 - Zach Syver
 
+Team submission page: [Give the Sun a Voice](https://2022.spaceappschallenge.org/challenges/2022-challenges/creative-data-display/teams/give-the-sun-a-voice/project/)
+
+Challenge: [Creative Data Display with the Parker Solar Probe](https://2022.spaceappschallenge.org/challenges/2022-challenges/creative-data-display/)
